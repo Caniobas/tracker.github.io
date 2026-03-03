@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartPillow Pulse - History</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>🌙 SmartPillow</h1>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+          <span class="icon">📊</span>
+          Dashboard
+        </a>
+        <a href="history.html" class="nav-item active">
+          <span class="icon">📜</span>
+          History
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">
+          <span class="icon">🚪</span>
+          Logout
+        </button>
+      </div>
+    </aside>
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div class="header-row">
+          <div>
+            <h2>Sleep History</h2>
+            <p>View past sleep sessions and data</p>
+          </div>
+          <button class="btn-primary" onclick="exportCSV()">
+            <span class="icon">📥</span>
+            Export CSV
+          </button>
+        </div>
+      </header>
+      <!-- Search -->
+      <div class="data-card">
+        <div class="card-header">
+          <h3>Search Records</h3>
+        </div>
+        <div class="search-container">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder="Search by date, position, or snore level..."
+            onkeyup="filterRecords()"
+          >
+        </div>
+        <!-- Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Duration</th>
+                <th>Snore Count</th>
+                <th>Position</th>
+                <th>Snore Level</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <!-- Data will be inserted here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    let historyData = [];
+    document.addEventListener('DOMContentLoaded', function() {
+      generateHistoryData();
+      renderTable();
+    });
+    function generateHistoryData() {
+      const positions = ["Middle", "Left", "Right"];
+      const startDate = new Date(2026, 0, 9); // January 9, 2026
+      const today = new Date();
+      
+      let id = 1;
+      const currentDate = new Date(startDate);
+      
+      while (currentDate <= today) {
+        const startHour = 21 + Math.floor(Math.random() * 3);
+        const endHour = 5 + Math.floor(Math.random() * 3);
+        const startMin = Math.floor(Math.random() * 60);
+        const endMin = Math.floor(Math.random() * 60);
+        
+        const sleepHours = (24 - startHour + endHour);
+        const sleepMins = Math.abs(endMin - startMin);
+        
+        const month = currentDate.getMonth();
+        let snoreCount;
+        if (month === 0) {
+          snoreCount = 4 + Math.floor(Math.random() * 3); // 4-6
+        } else {
+          snoreCount = 3 + Math.floor(Math.random() * 2); // 3-4
+        }
+        
+        let snoreLevel = "Low";
+        if (snoreCount >= 5) snoreLevel = "High";
+        else if (snoreCount >= 4) snoreLevel = "Medium";
+        historyData.push({
+          id: id.toString(),
+          date: currentDate.toISOString().split("T")[0],
+          time: `${String(startHour).padStart(2, "0")}:${String(startMin).padStart(2, "0")} - ${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`,
+          sleepDuration: `${sleepHours}h ${sleepMins}m`,
+          snoreCount,
+          position: positions[Math.floor(Math.random() * positions.length)],
+          snoreLevel,
+        });
+        
+        currentDate.setDate(currentDate.getDate() + 1);
+        id++;
+      }
+      historyData.reverse();
+    }
+    function renderTable(data = historyData) {
+      const tbody = document.getElementById('history-table-body');
+      
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="no-data">No records found</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(record => `
+        <tr>
+          <td>${record.date}</td>
+          <td>${record.time}</td>
+          <td>${record.sleepDuration}</td>
+          <td>${record.snoreCount}</td>
+          <td>${record.position}</td>
+          <td><span class="badge badge-${record.snoreLevel.toLowerCase()}">${record.snoreLevel}</span></td>
+        </tr>
+      `).join('');
+    }
+    function filterRecords() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      const filtered = historyData.filter(record =>
+        Object.values(record).some(value =>
+          value.toString().toLowerCase().includes(searchTerm)
+        )
+      );
+      renderTable(filtered);
+    }
+    function exportCSV() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      const filtered = searchTerm 
+        ? historyData.filter(record =>
+            Object.values(record).some(value =>
+              value.toString().toLowerCase().includes(searchTerm)
+            )
+          )
+        : historyData;
+      const csvContent = [
+        ["Date", "Time", "Sleep Duration", "Snore Count", "Position", "Snore Level"],
+        ...filtered.map(record => [
+          record.date,
+          record.time,
+          record.sleepDuration,
+          record.snoreCount,
+          record.position,
+          record.snoreLevel,
+        ]),
+      ]
+        .map(row => row.join(","))
+        .join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv" });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sleep-history-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>

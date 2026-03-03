@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>SmartPillow Pulse - Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>🌙 SmartPillow</h1>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item active">
+          <span class="icon">📊</span>
+          Dashboard
+        </a>
+        <a href="history.html" class="nav-item">
+          <span class="icon">📜</span>
+          History
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">
+          <span class="icon">🚪</span>
+          Logout
+        </button>
+      </div>
+    </aside>
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+<div style="position: absolute; top: 1rem; right: 1.5rem;">
+  <button id="pause-btn" style="
+    background: rgba(255, 255, 255, 0.01);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s, border 0.3s, opacity 0.3s;
+    opacity: 0; /* Hidden by default */
+  "
+  onmouseover="this.style.opacity='1'; this.style.background='rgba(255, 255, 255, 0.15)'; this.style.border='1px solid rgba(255, 255, 255, 0.3)'"
+  onmouseout="this.style.opacity='0'; this.style.background='rgba(255, 255, 255, 0.01)'; this.style.border='1px solid rgba(255, 255, 255, 0.1)'"
+  >
+    ⏸️
+  </button>
+</div>
+
+        <h2>Dashboard</h2>
+        <p>Real-time sleep monitoring data</p>
+      </header>
+      <!-- Status Cards -->
+      <div class="cards-grid">
+        <div class="status-card">
+          <div class="card-header">
+            <span class="card-title">Presence</span>
+            <span class="icon">👤</span>
+          </div>
+          <div class="card-value" id="presence-status">--</div>
+        </div>
+        <div class="status-card">
+          <div class="card-header">
+            <span class="card-title">Snore Detected</span>
+            <span class="icon">😴</span>
+          </div>
+          <div class="card-value" id="snore-status">--</div>
+        </div>
+        <div class="status-card">
+          <div class="card-header">
+            <span class="card-title">Sleep Position</span>
+            <span class="icon">🛏️</span>
+          </div>
+          <div class="card-value" id="position-status">--</div>
+        </div>
+        <div class="status-card">
+          <div class="card-header">
+            <span class="card-title">Snore Level</span>
+            <span class="icon">📢</span>
+          </div>
+          <div class="card-value" id="snore-level">--</div>
+        </div>
+      </div>
+      <!-- FSR Readings -->
+      <div class="data-card">
+        <div class="card-header">
+          <h3>FSR Pressure Readings</h3>
+        </div>
+        <div class="fsr-readings">
+          <div class="fsr-item">
+            <span class="fsr-label">Left</span>
+            <div class="fsr-bar-container">
+              <div class="fsr-bar" id="fsr-left-bar"></div>
+            </div>
+            <span class="fsr-value" id="fsr-left">0</span>
+          </div>
+          <div class="fsr-item">
+            <span class="fsr-label">Middle</span>
+            <div class="fsr-bar-container">
+              <div class="fsr-bar" id="fsr-middle-bar"></div>
+            </div>
+            <span class="fsr-value" id="fsr-middle">0</span>
+          </div>
+          <div class="fsr-item">
+            <span class="fsr-label">Right</span>
+            <div class="fsr-bar-container">
+              <div class="fsr-bar" id="fsr-right-bar"></div>
+            </div>
+            <span class="fsr-value" id="fsr-right">0</span>
+          </div>
+        </div>
+      </div>
+      <!-- Motor & Melody Status -->
+      <div class="cards-grid two-cols">
+        <div class="data-card">
+          <div class="card-header">
+            <h3>Motor Status</h3>
+            <span class="icon">⚙️</span>
+          </div>
+          <div class="status-indicator" id="motor-status">OFF</div>
+        </div>
+        <div class="data-card">
+          <div class="card-header">
+            <h3>Melody Status</h3>
+            <span class="icon">🎵</span>
+          </div>
+          <div class="status-indicator" id="melody-status">IDLE</div>
+        </div>
+      </div>
+      <!-- Recent Timestamps -->
+      <div class="data-card">
+        <div class="card-header">
+          <h3>Recent Readings</h3>
+        </div>
+        <div class="timestamps-list" id="timestamps-list">
+          <p class="no-data">No recent readings</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+ <!-- Centered Vibration & Snoring Cards -->
+<div style="width: 100%; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem;">
+  <!-- Vibration Timestamps -->
+  <div class="data-card" style="width: 20rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h3 class="tracking-tight text-sm font-medium text-muted-foreground">Vibration Timestamps</h3>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-vibrate h-5 w-5 text-primary">
+        <path d="m2 8 2 2-2 2 2 2-2 2"></path>
+        <path d="m22 8-2 2 2 2-2 2 2 2"></path>
+        <rect width="8" height="14" x="8" y="5" rx="1"></rect>
+      </svg>
+    </div>
+    <div style="padding: 1rem; overflow-y: auto; height: 10rem;">
+      <p class="text-sm text-muted-foreground text-center py-4">No events recorded</p>
+    </div>
+  </div>
+
+  <!-- Snoring Timestamps -->
+  <div class="data-card" style="width: 20rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h3 class="tracking-tight text-sm font-medium text-muted-foreground">Snoring Timestamps</h3>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mic h-5 w-5 text-primary">
+        <path d="M12 1v22M5 5h14a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6z"></path>
+      </svg>
+    </div>
+    <div style="padding: 1rem; overflow-y: auto; height: 10rem;">
+      <p class="text-sm text-muted-foreground text-center py-4">No events recorded</p>
+    </div>
+  </div>
+</div>
+
+  <script src="app.js"></script>
+  <script>
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      loadLatestReading();
+      loadRecentReadings();
+      // Poll for updates every 5 seconds
+      setInterval(loadLatestReading, 5000);
+      setInterval(loadRecentReadings, 5000);
+    });
+  </script>
+</body>
+</html>

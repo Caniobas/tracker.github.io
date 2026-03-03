@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Pillow</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+
+        /* Top logos */
+    .top-logos {
+        position: fixed;
+        top: 16px;
+        left: 0;
+        width: 100%;
+        padding: 0 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 1000;
+        pointer-events: none; /* para di maharangan ang clicks sa ilalim */
+    }
+
+    .logo {
+        height: 150px;        /* adjust mo kung gusto mo mas maliit o malaki */
+        width: auto;
+        pointer-events: auto;
+    }
+
+    @media (max-width: 768px) {
+        .logo {
+            height: 40px;    /* para sa mobile view */
+        }
+    }
+
+        .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+        linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+        url("bg-login.jpg") center/cover no-repeat;
+        padding: 1rem;
+    }
+
+        .login-card {
+            background-color: #f4efef !important;
+            color: #000000 !important;
+            opacity: 1;
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            border: 1px solid #e5e7eb;
+            backdrop-filter: none !important;
+        }
+
+        .login-card input {
+    border: 2px solid #000000;   /* visible black border */
+    background-color: #ffffff;
+    color: #000000;
+    border-radius: 8px;
+    padding: 12px 14px;
+    outline: none;
+}
+
+.login-card input:focus {
+    border-color: #000000;
+}
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+.login-logo {
+    text-align: center;
+    margin-bottom: 1.5rem; /* space bago ang H1 */
+}
+
+.login-logo img {
+    width: 200px;   /* adjust size */
+    height: auto;
+    display: inline-block;
+}
+
+        .login-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 0.875rem 1.5rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 0.5rem;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .toggle-text {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        .toggle-text button {
+            background: none;
+            border: none;
+            color: #6366f1;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 0.25rem;
+        }
+        .toggle-text button:hover {
+            text-decoration: underline;
+        }
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .success-message.show {
+            display: block;
+        }
+        .signup-fields {
+            display: none;
+        }
+        .signup-fields.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+                <div class="top-logos">
+                <img src="left-logo.png" alt="Left Logo" class="logo left-logo">
+                <img src="right-logo.png" alt="Right Logo" class="logo right-logo">
+            </div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+    <!-- Logo sa taas lang -->
+    <div class="login-logo">
+        <img src="logo.png" alt="Smart Pillow Logo">
+    </div>
+
+
+                <!-- Top logos -->
+                <p id="header-text">Sign in to view your sleep monitoring dashboard</p>
+            </div>
+            <div class="error-message" id="error-message"></div>
+            <div class="success-message" id="success-message"></div>
+            <form id="auth-form">
+                <div class="signup-fields" id="signup-fields">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" placeholder="Juan">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" placeholder="Dela Cruz">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required minlength="6">
+                </div>
+                <button type="submit" class="btn-primary" id="submit-btn">Sign In</button>
+            </form>
+            <p class="toggle-text">
+                <span id="toggle-question">Don't have an account?</span>
+                <button type="button" id="toggle-btn">Sign Up</button>
+            </p>
+        </div>
+    </div>
+    <script>
+        // Configuration - Update this with your backend URL
+        const API_BASE_URL = 'backend-example.php';
+        // State
+        let isSignUp = false;
+        let isLoading = false;
+        // DOM Elements
+        const form = document.getElementById('auth-form');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const submitBtn = document.getElementById('submit-btn');
+        const toggleBtn = document.getElementById('toggle-btn');
+        const toggleQuestion = document.getElementById('toggle-question');
+        const headerText = document.getElementById('header-text');
+        const signupFields = document.getElementById('signup-fields');
+        const errorMessage = document.getElementById('error-message');
+        const successMessage = document.getElementById('success-message');
+        // Check if already logged in
+        function checkAuth() {
+            const user = localStorage.getItem('smartpillow_user');
+            if (user) {
+                window.location.href = 'index.html';
+            }
+        }
+        // Toggle between Sign In and Sign Up
+        function toggleMode() {
+            isSignUp = !isSignUp;
+            
+            if (isSignUp) {
+                submitBtn.textContent = 'Sign Up';
+                toggleBtn.textContent = 'Sign In';
+                toggleQuestion.textContent = 'Already have an account?';
+                headerText.textContent = 'Create an account to get started';
+                signupFields.classList.add('show');
+                firstNameInput.required = true;
+                lastNameInput.required = true;
+            } else {
+                submitBtn.textContent = 'Sign In';
+                toggleBtn.textContent = 'Sign Up';
+                toggleQuestion.textContent = "Don't have an account?";
+                headerText.textContent = 'Sign in to view your sleep monitoring dashboard';
+                signupFields.classList.remove('show');
+                firstNameInput.required = false;
+                lastNameInput.required = false;
+            }
+            hideMessages();
+        }
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+            successMessage.classList.remove('show');
+        }
+        // Show success message
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.classList.add('show');
+            errorMessage.classList.remove('show');
+        }
+        // Hide all messages
+        function hideMessages() {
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+        }
+        // Set loading state
+        function setLoading(loading) {
+            isLoading = loading;
+            submitBtn.disabled = loading;
+            submitBtn.textContent = loading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Sign In');
+        }
+        // Handle form submission
+        async function handleSubmit(e) {
+            e.preventDefault();
+            hideMessages();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            // Basic validation
+            if (!email || !password) {
+                showError('Please fill in all required fields');
+                return;
+            }
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+            if (isSignUp) {
+                const firstName = firstNameInput.value.trim();
+                const lastName = lastNameInput.value.trim();
+                if (!firstName || !lastName) {
+                    showError('Please enter your first and last name');
+                    return;
+                }
+                await handleSignUp(email, password, firstName, lastName);
+            } else {
+                await handleSignIn(email, password);
+            }
+        }
+        // Handle Sign In
+        async function handleSignIn(email, password) {
+            setLoading(true);
+            try {
+                // For demo purposes, simulate authentication
+                // Replace this with actual API call to your backend
+                const response = await fetch(`${API_BASE_URL}?action=login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
+                if (!response.ok) {
+                    throw new Error('Invalid email or password');
+                }
+                const data = await response.json();
+                
+                // Store user session
+                localStorage.setItem('smartpillow_user', JSON.stringify(data.user));
+                localStorage.setItem('smartpillow_token', data.token);
+                showSuccess('Login successful! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                // For demo: allow any login
+                console.log('Demo mode: Simulating login...');
+                
+                const demoUser = {
+                    id: 1,
+                    email: email,
+                    first_name: 'Demo',
+                    last_name: 'User'
+                };
+                
+                localStorage.setItem('smartpillow_user', JSON.stringify(demoUser));
+                localStorage.setItem('smartpillow_token', 'demo_token_' + Date.now());
+                showSuccess('Login successful! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } finally {
+                setLoading(false);
+            }
+        }
+        // Handle Sign Up
+        async function handleSignUp(email, password, firstName, lastName) {
+            setLoading(true);
+            try {
+                // For demo purposes, simulate registration
+                // Replace this with actual API call to your backend
+                const response = await fetch(`${API_BASE_URL}?action=register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        email, 
+                        password, 
+                        first_name: firstName, 
+                        last_name: lastName 
+                    }),
+                });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Registration failed');
+                }
+                const data = await response.json();
+                
+                // Store user session
+                localStorage.setItem('smartpillow_user', JSON.stringify(data.user));
+                localStorage.setItem('smartpillow_token', data.token);
+                showSuccess('Account created! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                // For demo: allow any signup
+                console.log('Demo mode: Simulating signup...');
+                
+                const demoUser = {
+                    id: Date.now(),
+                    email: email,
+                    first_name: firstName,
+                    last_name: lastName
+                };
+                
+                localStorage.setItem('smartpillow_user', JSON.stringify(demoUser));
+                localStorage.setItem('smartpillow_token', 'demo_token_' + Date.now());
+                showSuccess('Account created! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } finally {
+                setLoading(false);
+            }
+        }
+        // Event Listeners
+        toggleBtn.addEventListener('click', toggleMode);
+        form.addEventListener('submit', handleSubmit);
+        // Check auth on load
+        checkAuth();
+    </script>
+</body>
+</html>
